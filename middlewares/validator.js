@@ -1,3 +1,5 @@
+const ALLOWED_STATUSES = ['NEW', 'IN_PROGRESS', 'READY', 'COMPLETED', 'CANCELLED'];
+
 // Middleware для валідації вхідних даних замовлення
 const validateOrder = (req, res, next) => {
   const { customer_name, customer_phone, pickup_time, items } = req.body;
@@ -18,7 +20,22 @@ const validateOrder = (req, res, next) => {
     return res.status(400).json({ error: "Кошик замовлення не може бути порожнім." });
   }
 
-  next(); // Передаємо управління контролеру
+  const hasInvalidItem = items.some(
+    (item) => !Number.isInteger(item.menu_id) || item.menu_id <= 0 || !Number.isInteger(item.quantity) || item.quantity <= 0
+  );
+  if (hasInvalidItem) {
+    return res.status(400).json({ error: "Некоректні позиції або кількість товару у кошику." });
+  }
+
+  next();
 };
 
-module.exports = { validateOrder };
+const validateStatus = (req, res, next) => {
+  const { status } = req.body;
+  if (!status || !ALLOWED_STATUSES.includes(status)) {
+    return res.status(400).json({ error: "Некоректний статус замовлення." });
+  }
+  next();
+};
+
+module.exports = { validateOrder, validateStatus, ALLOWED_STATUSES };

@@ -1,15 +1,14 @@
 const express = require('express');
 const cors = require('cors');
-const bodyParser = require('body-parser');
 
 const menuRoutes = require('./routes/menuRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(cors());
-app.use(bodyParser.json());
+app.use(express.json());
 
 // Обслуговування статичних файлів Front-end з папки public
 app.use(express.static('public'));
@@ -18,6 +17,16 @@ app.use(express.static('public'));
 app.use('/api/menu', menuRoutes);
 app.use('/api/orders', orderRoutes);
 
-app.listen(PORT, () => {
-  console.log(`[Server] Back-end сервер «CoffeeOrder» запущено на http://localhost:${PORT}`);
+// Централізований обробник помилок сервера
+app.use((err, req, res, _next) => {
+  console.error('[Server Error]', err.stack);
+  res.status(500).json({ error: 'Внутрішня помилка сервера' });
 });
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`[Server] Back-end сервер «CoffeeOrder» запущено на http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

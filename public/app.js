@@ -11,14 +11,14 @@ async function loadMenu() {
   try {
     loader.classList.remove('d-none');
     const response = await fetch('/api/menu');
-    
+
     if (!response.ok) throw new Error('Не вдалося завантажити меню з сервера');
-    
+
     const menuItems = await response.json();
     loader.classList.add('d-none');
 
     menuGrid.innerHTML = '';
-    menuItems.forEach(item => {
+    menuItems.forEach((item) => {
       menuGrid.innerHTML += `
         <div class="col">
           <div class="card h-100 shadow-sm">
@@ -28,7 +28,14 @@ async function loadMenu() {
               <p class="card-text text-muted small">${item.description || ''}</p>
               <div class="d-flex justify-content-between align-items-center mt-3">
                 <span class="fw-bold fs-5 text-success">${item.price} грн</span>
-                <button onclick="addToCart(${item.id}, '${item.title}', ${item.price})" class="btn btn-coffee btn-sm">
+                <button
+                  type="button"
+                  data-action="add-to-cart"
+                  data-id="${item.id}"
+                  data-title="${item.title}"
+                  data-price="${item.price}"
+                  class="btn btn-coffee btn-sm"
+                >
                   + У кошик
                 </button>
               </div>
@@ -46,7 +53,7 @@ async function loadMenu() {
 
 // 2. Логіка кошика
 function addToCart(id, title, price) {
-  const existing = cart.find(i => i.menu_id === id);
+  const existing = cart.find((i) => i.menu_id === id);
   if (existing) {
     existing.quantity++;
   } else {
@@ -68,7 +75,7 @@ function updateCartUI() {
 
   if (cartList) {
     cartList.innerHTML = '';
-    cart.forEach(item => {
+    cart.forEach((item) => {
       cartList.innerHTML += `
         <li class="list-group-item d-flex justify-content-between align-items-center">
           <div>
@@ -120,6 +127,7 @@ if (orderForm) {
         alert(`Помилка: ${result.error}`);
       }
     } catch (err) {
+      console.error('Помилка відправки замовлення:', err);
       alert("Помилка з'єднання із сервером!");
     }
   });
@@ -135,9 +143,9 @@ async function loadBaristaOrders() {
     const orders = await response.json();
 
     container.innerHTML = '';
-    orders.forEach(order => {
-      const itemsList = order.items.map(i => `<li>${i.title} x${i.quantity}</li>`).join('');
-      
+    orders.forEach((order) => {
+      const itemsList = order.items.map((i) => `<li>${i.title} x${i.quantity}</li>`).join('');
+
       let statusBadge = '<span class="badge bg-warning text-dark">Нове</span>';
       if (order.status === 'IN_PROGRESS') statusBadge = '<span class="badge bg-info">Готується</span>';
       if (order.status === 'READY') statusBadge = '<span class="badge bg-success">Готово</span>';
@@ -158,8 +166,24 @@ async function loadBaristaOrders() {
               <h5 class="text-success mt-3">Сума: ${order.total_price} грн</h5>
             </div>
             <div class="card-footer d-flex gap-2">
-              <button onclick="changeStatus(${order.id}, 'IN_PROGRESS')" class="btn btn-outline-info btn-sm w-50">В роботу</button>
-              <button onclick="changeStatus(${order.id}, 'READY')" class="btn btn-success btn-sm w-50">Готово</button>
+              <button
+                type="button"
+                data-action="change-status"
+                data-id="${order.id}"
+                data-status="IN_PROGRESS"
+                class="btn btn-outline-info btn-sm w-50"
+              >
+                В роботу
+              </button>
+              <button
+                type="button"
+                data-action="change-status"
+                data-id="${order.id}"
+                data-status="READY"
+                class="btn btn-success btn-sm w-50"
+              >
+                Готово
+              </button>
             </div>
           </div>
         </div>
@@ -179,9 +203,29 @@ async function changeStatus(id, newStatus) {
     });
     loadBaristaOrders();
   } catch (err) {
+    console.error('Помилка оновлення статусу замовлення:', err);
     alert('Не вдалося оновити статус');
   }
 }
+
+// 5. Делегування подій кліків для кнопок меню та панелі бариста
+document.addEventListener('click', (e) => {
+  const addBtn = e.target.closest('[data-action="add-to-cart"]');
+  if (addBtn) {
+    const id = Number(addBtn.dataset.id);
+    const title = addBtn.dataset.title;
+    const price = Number(addBtn.dataset.price);
+    addToCart(id, title, price);
+    return;
+  }
+
+  const statusBtn = e.target.closest('[data-action="change-status"]');
+  if (statusBtn) {
+    const id = Number(statusBtn.dataset.id);
+    const newStatus = statusBtn.dataset.status;
+    changeStatus(id, newStatus);
+  }
+});
 
 // Ініціалізація завантаження меню при відкритті
 document.addEventListener('DOMContentLoaded', loadMenu);
