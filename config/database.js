@@ -1,7 +1,10 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
-const dbPath = path.resolve(__dirname, '../coffee_order.db');
+const dbPath = process.env.DB_PATH
+  ? path.resolve(process.cwd(), process.env.DB_PATH)
+  : path.resolve(__dirname, '../coffee_order.db');
+
 const db = new sqlite3.Database(dbPath);
 
 db.serialize(() => {
@@ -52,6 +55,10 @@ db.serialize(() => {
       FOREIGN KEY (menu_id) REFERENCES menu (id)
     )
   `);
+
+  // Індекси для оптимізації пошуку та масштабування (ПЗ 17)
+  db.run(`CREATE INDEX IF NOT EXISTS idx_orders_status ON orders (status)`);
+  db.run(`CREATE INDEX IF NOT EXISTS idx_menu_category ON menu (category_id)`);
 
   // Початкове заповнення меню, якщо воно порожнє
   db.get("SELECT COUNT(*) as count FROM menu", (err, row) => {

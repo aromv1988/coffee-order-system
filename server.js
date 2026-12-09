@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 
@@ -13,6 +14,15 @@ app.use(express.json());
 // Обслуговування статичних файлів Front-end з папки public
 app.use(express.static('public'));
 
+// Health-check ендпоінт для моніторингу контейнера та production-хостингу
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'OK',
+    env: process.env.NODE_ENV || 'development',
+    uptime: Math.round(process.uptime())
+  });
+});
+
 // Підключення REST API роутів
 app.use('/api/menu', menuRoutes);
 app.use('/api/orders', orderRoutes);
@@ -25,7 +35,7 @@ app.use((err, req, res, _next) => {
 
 if (require.main === module) {
   app.listen(PORT, () => {
-    console.log(`[Server] Back-end сервер «CoffeeOrder» запущено на http://localhost:${PORT}`);
+    console.log(`[Server] Back-end сервер «CoffeeOrder» (${process.env.NODE_ENV || 'development'}) запущено на http://localhost:${PORT}`);
   });
 }
 

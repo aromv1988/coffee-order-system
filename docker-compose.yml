@@ -1,0 +1,17 @@
+services:
+  coffee-order-app:
+    build: .
+    container_name: coffee_order_prod
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_PATH=/app/data/coffee_order.db
+      - BARISTA_PIN=${BARISTA_PIN:-1234}
+    volumes:
+      - sqlite_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  sqlite_data:
