@@ -1,10 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const orderController = require('../controllers/orderController');
-const { validateOrder } = require('../middlewares/validator');
+const { validateOrder, validateStatus, verifyBaristaPin } = require('../middlewares/validator');
 
-router.get('/', orderController.getOrders);
 router.post('/', validateOrder, orderController.createOrder);
-router.put('/:id/status', orderController.updateOrderStatus);
+router.get('/', verifyBaristaPin, orderController.getOrders);
+router.put('/:id/status', verifyBaristaPin, validateStatus, orderController.updateOrderStatus);
 
 module.exports = router;

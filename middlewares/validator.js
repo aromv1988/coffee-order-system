@@ -38,4 +38,15 @@ const validateStatus = (req, res, next) => {
   next();
 };
 
-module.exports = { validateOrder, validateStatus, ALLOWED_STATUSES };
+// Захист операцій бариста PIN-кодом (ПЗ 18)
+const verifyBaristaPin = (req, res, next) => {
+  const expectedPin = process.env.BARISTA_PIN || '1234';
+  const providedPin = req.headers['x-barista-pin'];
+
+  if (!providedPin || providedPin !== expectedPin) {
+    return res.status(401).json({ error: "Неавторизований доступ: невірний або відсутній PIN-код бариста." });
+  }
+  next();
+};
+
+module.exports = { validateOrder, validateStatus, verifyBaristaPin, ALLOWED_STATUSES };

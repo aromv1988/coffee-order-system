@@ -1,6 +1,8 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 
 const menuRoutes = require('./routes/menuRoutes');
 const orderRoutes = require('./routes/orderRoutes');
@@ -8,13 +10,26 @@ const orderRoutes = require('./routes/orderRoutes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Захисні HTTP-заголовки (приховує X-Powered-By, додає X-Content-Type-Options, HSTS тощо)
+app.use(helmet({ contentSecurityPolicy: false }));
+
+// Обмеження частоти запитів до API (захист від DDoS та перебору PIN-коду)
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 хвилин
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Забагато запитів з вашої IP-адреси. Спробуйте через 15 хвилин.' }
+});
+
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '50kb' }));
+app.use('/api/', apiLimiter);
 
 // Обслуговування статичних файлів Front-end з папки public
 app.use(express.static('public'));
 
-// Health-check ендпоінт для моніторингу контейнера та production-хостингу
+// Health-check ендпоінт
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'OK',

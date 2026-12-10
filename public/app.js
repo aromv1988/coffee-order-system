@@ -133,13 +133,39 @@ if (orderForm) {
   });
 }
 
-// 4. Логіка Дашборду Бариста (GET /api/orders, PUT status)
+// 4. Логіка Дашборду Бариста (GET /api/orders, PUT status із PIN-авторизацією)
+function getBaristaPin() {
+  let pin = sessionStorage.getItem('barista_pin');
+  if (!pin) {
+    pin = prompt('Введіть PIN-код бариста для доступу до панелі замовлень:');
+    if (pin) sessionStorage.setItem('barista_pin', pin.trim());
+  }
+  return pin || '';
+}
+
 async function loadBaristaOrders() {
   const container = document.getElementById('barista-orders-list');
   if (!container) return;
 
+  const pin = getBaristaPin();
+
   try {
-    const response = await fetch('/api/orders');
+    const response = await fetch('/api/orders', {
+      headers: { 'x-barista-pin': pin }
+    });
+
+    if (response.status === 401) {
+      sessionStorage.removeItem('barista_pin');
+      container.innerHTML = `
+        <div class="col-12">
+          <div class="alert alert-danger">
+            Невірний PIN-код бариста! Оновіть сторінку та спробуйте ще раз.
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     const orders = await response.json();
 
     container.innerHTML = '';
@@ -195,12 +221,20 @@ async function loadBaristaOrders() {
 }
 
 async function changeStatus(id, newStatus) {
+  const pin = getBaristaPin();
   try {
-    await fetch(`/api/orders/${id}/status`, {
+    const response = await fetch(`/api/orders/${id}/status`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-barista-pin': pin
+      },
       body: JSON.stringify({ status: newStatus })
     });
+    if (!response.ok) {
+      alert('Помилка доступу або оновлення статусу');
+      return;
+    }
     loadBaristaOrders();
   } catch (err) {
     console.error('Помилка оновлення статусу замовлення:', err);
