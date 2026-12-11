@@ -29,4 +29,56 @@
     document.addEventListener('DOMContentLoaded', loadBaristaOrders);
   </script>
 </body>
+</html><!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoffeeOrder — Дашборд Бариста</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #1E1815;
+      color: #F8F5F1;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .navbar-barista {
+      background-color: #2C1E16;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1rem 0;
+    }
+    .card-order {
+      background-color: #2A221E;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      color: #F8F5F1;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-dark navbar-barista mb-5">
+    <div class="container">
+      <a class="navbar-brand fw-bold fs-4" href="index.html">☕ CoffeeOrder — Панель Бариста</a>
+      <button id="refresh-orders-btn" type="button" class="btn btn-outline-warning btn-sm px-3">🔄 Оновити чергу</button>
+    </div>
+  </nav>
+
+  <main class="container pb-5">
+    <div class="mb-4">
+      <h1 class="h3 fw-bold mb-1">Черга замовлень у реальному часі</h1>
+      <p class="text-white-50 small mb-0">Керування етапами приготування напоїв та десертів</p>
+    </div>
+    <div id="barista-orders-list" class="row row-cols-1 row-cols-md-2 g-4"></div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      loadBaristaOrders();
+      const refreshBtn = document.getElementById('refresh-orders-btn');
+      if (refreshBtn) refreshBtn.addEventListener('click', loadBaristaOrders);
+    });
+  </script>
+</body>
 </html>

@@ -3,87 +3,183 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CoffeeOrder — Онлайн-замовлення</title>
+  <title>CoffeeOrder — Кава з собою без черги</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
-    body { background-color: #f8f9fa; }
-    .navbar { background-color: #6f4e37; }
-    .card-title { color: #4a3525; }
-    .btn-coffee { background-color: #6f4e37; color: white; }
-    .btn-coffee:hover { background-color: #533927; color: white; }
-    .floating-cart { position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
+    :root {
+      --bg-primary: #FAF7F2;      /* 60% — теплий молочно-кремовий фон */
+      --brand-secondary: #2C1E16; /* 30% — глибокий темно-кавовий бренд */
+      --accent-cta: #C86D2D;      /* 10% — карамельно-бурштиновий акцент */
+      --accent-cta-hover: #A9571E;
+      --text-muted-accessible: #594A42; /* Контрастний вторинний текст (WCAG AA) */
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--brand-secondary);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .navbar-coffee {
+      background-color: var(--brand-secondary);
+      padding: 1rem 0;
+    }
+
+    .hero-section {
+      padding: 64px 0 48px;
+      border-bottom: 1px solid rgba(44, 30, 22, 0.08);
+      margin-bottom: 48px;
+      text-align: center;
+    }
+
+    .btn-coffee {
+      background-color: var(--accent-cta);
+      border-color: var(--accent-cta);
+      color: #FFFFFF;
+      font-weight: 600;
+      padding: 0.5rem 1.1rem;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-coffee:hover, .btn-coffee:focus {
+      background-color: var(--accent-cta-hover);
+      border-color: var(--accent-cta-hover);
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .card {
+      background-color: #FFFFFF;
+      border: 1px solid rgba(44, 30, 22, 0.08);
+      border-radius: 16px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(44, 30, 22, 0.08) !important;
+    }
+
+    .card-body {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .card-text.text-muted {
+      color: var(--text-muted-accessible) !important;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-body > .d-flex {
+      width: 100%;
+      margin-top: auto !important;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(44, 30, 22, 0.06);
+    }
+
+    .badge.bg-secondary {
+      background-color: #EFE8DF !important;
+      color: var(--brand-secondary);
+      font-weight: 600;
+      align-self: center;
+      padding: 0.4em 0.75em;
+    }
   </style>
 </head>
 <body>
 
-  <!-- Навігація -->
-  <nav class="navbar navbar-dark mb-4">
+  <!-- Навігація (30% вторинний колір + 10% CTA кошик) -->
+  <nav class="navbar navbar-dark navbar-coffee sticky-top shadow-sm">
     <div class="container">
-      <a class="navbar-brand fw-bold" href="#">☕ CoffeeOrder Web System</a>
-      <a href="barista.html" class="btn btn-outline-light btn-sm">Панель Бариста ➔</a>
+      <a class="navbar-brand fw-bold fs-4" href="#">☕ CoffeeOrder</a>
+      <div class="d-flex align-items-center gap-3">
+        <a href="barista.html" class="btn btn-outline-light btn-sm">Панель бариста</a>
+        <button class="btn btn-coffee position-relative" data-bs-toggle="modal" data-bs-target="#cartModal">
+          🛒 Кошик
+          <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+            0
+          </span>
+        </button>
+      </div>
     </div>
   </nav>
 
-  <!-- Основний контент -->
-  <div class="container">
-    <h2 class="mb-4 text-center">Меню кав'ярні</h2>
-    
-    <!-- Індикатор завантаження -->
-    <div id="loader" class="text-center my-5">
-      <div class="spinner-border text-primary" role="status"></div>
-      <p class="mt-2 text-muted">Завантаження меню...</p>
+  <!-- Hero-блок (Візуальна ієрархія + центрування + 64px повітря) -->
+  <header class="hero-section">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <span class="text-uppercase fw-semibold small" style="color: var(--accent-cta); letter-spacing: 0.08em;">
+            Попереднє замовлення онлайн
+          </span>
+          <h1 class="display-5 fw-bold mt-2 mb-3">Свіжа кава на точний час — без очікування в черзі</h1>
+          <p class="lead mb-0" style="color: var(--text-muted-accessible);">
+            Оберіть улюблений напій та десерт, вкажіть час самовивозу — бариста приготує замовлення саме до вашого приходу.
+          </p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Секція меню (Збільшені відступи між картками g-4 = 24px + центрування) -->
+  <main class="container pb-5 mb-4">
+    <div class="text-center mb-4">
+      <h2 class="h3 fw-bold mb-1">Меню кав’ярні</h2>
+      <p class="mb-0 small" style="color: var(--text-muted-accessible);">Актуальні позиції, доступні до замовлення прямо зараз</p>
     </div>
 
-    <!-- Повідомлення про помилку -->
+    <div id="loader" class="text-center my-5 d-none">
+      <div class="spinner-border" style="color: var(--accent-cta);" role="status">
+        <span class="visually-hidden">Завантаження...</span>
+      </div>
+    </div>
+
     <div id="error-message" class="alert alert-danger d-none" role="alert"></div>
 
-    <!-- Сітка меню -->
-    <div id="menu-grid" class="row row-cols-1 row-cols-md-3 g-4"></div>
-  </div>
-
-  <!-- Плаваюча кнопка кошика -->
-  <button class="btn btn-coffee floating-cart rounded-circle p-3 shadow" data-bs-toggle="modal" data-bs-target="#cartModal">
-    🛒 <span id="cart-count" class="badge bg-danger rounded-pill">0</span>
-  </button>
+    <div id="menu-grid" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 justify-content-center"></div>
+  </main>
 
   <!-- Модальне вікно кошика -->
-  <div class="modal fade" id="cartModal" tabindex="-1">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Ваше замовлення</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+  <div class="modal fade" id="cartModal" tabindex="-1" aria-labelledby="cartModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+        <div class="modal-header text-white" style="background-color: var(--brand-secondary); border-radius: 16px 16px 0 0;">
+          <h5 class="modal-title fw-bold" id="cartModalLabel">Ваше замовлення</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Закрити"></button>
         </div>
-        <div class="modal-body">
-          <ul id="cart-items-list" class="list-group mb-3"></ul>
-          <div class="d-flex justify-content-between fw-bold mb-3">
-            <span>Разом:</span>
-            <span id="cart-total">0.00 грн</span>
+        <div class="modal-body p-4">
+          <ul id="cart-items-list" class="list-group list-group-flush mb-3"></ul>
+          <div class="d-flex justify-content-between align-items-center p-3 rounded mb-4" style="background-color: var(--bg-primary);">
+            <span class="fw-semibold">Разом до сплати:</span>
+            <span id="cart-total" class="fw-bold fs-5" style="color: var(--accent-cta);">0.00 грн</span>
           </div>
-          <hr>
-          <h6>Дані для отримання</h6>
+
           <form id="order-form">
-			  <div class="mb-2">
-				<input type="text" id="cust-name" class="form-control" placeholder="Ваше ім'я *" required
-					   oninvalid="this.setCustomValidity('Як до Вас звертатись?')"
-					   oninput="this.setCustomValidity('')">
-			  </div>
-			  <div class="mb-2">
-				<input type="tel" id="cust-phone" class="form-control" placeholder="Номер телефону (+380...) *" required
-					   oninvalid="this.setCustomValidity('Вкажіть номер телефону')"
-					   oninput="this.setCustomValidity('')">
-			  </div>
-			  <div class="mb-2">
-				<input type="time" id="cust-time" class="form-control" required
-					   oninvalid="this.setCustomValidity('Оберіть час самовивозу')"
-					   oninput="this.setCustomValidity('')">
-				<small class="text-muted">Час самовивозу</small>
-			  </div>
-			  <div class="mb-2">
-				<textarea id="cust-comment" class="form-control" placeholder="Коментар (наприклад, без цукру)" rows="2"></textarea>
-			  </div>
-			  <button type="submit" class="btn btn-coffee w-100 mt-2">Підтвердити замовлення</button>
-			</form>
+            <div class="mb-3">
+              <label for="cust-name" class="form-label fw-semibold">Ваше ім’я *</label>
+              <input type="text" class="form-control" id="cust-name" placeholder="Наприклад, Олександр" required>
+            </div>
+            <div class="mb-3">
+              <label for="cust-phone" class="form-label fw-semibold">Номер телефону *</label>
+              <input type="tel" class="form-control" id="cust-phone" placeholder="+380671234567" required>
+            </div>
+            <div class="mb-3">
+              <label for="cust-time" class="form-label fw-semibold">Час самовивозу *</label>
+              <input type="time" class="form-control" id="cust-time" required>
+            </div>
+            <div class="mb-4">
+              <label for="cust-comment" class="form-label fw-semibold">Побажання до напою</label>
+              <input type="text" class="form-control" id="cust-comment" placeholder="Без цукру, на вівсяному молоці тощо">
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-secondary w-50" data-bs-dismiss="modal">Скасувати</button>
+              <button type="submit" class="btn btn-coffee w-50">Оформити замовлення</button>
+            </div>
+          </form>
         </div>
       </div>
     </div>
