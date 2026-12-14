@@ -92,7 +92,7 @@
 </head>
 <body>
 
-  <!-- Навігація (30% вторинний колір + 10% CTA кошик) -->
+  <!-- Навігація -->
   <nav class="navbar navbar-dark navbar-coffee sticky-top shadow-sm">
     <div class="container">
       <a class="navbar-brand fw-bold fs-4" href="#">☕ CoffeeOrder</a>
@@ -108,7 +108,7 @@
     </div>
   </nav>
 
-  <!-- Hero-блок (Візуальна ієрархія + центрування + 64px повітря) -->
+  <!-- Hero-блок -->
   <header class="hero-section">
     <div class="container">
       <div class="row justify-content-center">
@@ -125,7 +125,7 @@
     </div>
   </header>
 
-  <!-- Секція меню (Збільшені відступи між картками g-4 = 24px + центрування) -->
+  <!-- Секція меню -->
   <main class="container pb-5 mb-4">
     <div class="text-center mb-4">
       <h2 class="h3 fw-bold mb-1">Меню кав’ярні</h2>
@@ -160,16 +160,31 @@
 
           <form id="order-form">
             <div class="mb-3">
-              <label for="cust-name" class="form-label fw-semibold">Ваше ім’я *</label>
-              <input type="text" class="form-control" id="cust-name" placeholder="Наприклад, Олександр" required>
+              <label for="cust-name" class="form-label fw-semibold">Ваше ім’я <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="cust-name" placeholder="Наприклад, Олександр" minlength="2" required>
             </div>
             <div class="mb-3">
-              <label for="cust-phone" class="form-label fw-semibold">Номер телефону *</label>
-              <input type="tel" class="form-control" id="cust-phone" placeholder="+380671234567" required>
+              <label for="cust-phone" class="form-label fw-semibold">Номер телефону <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text fw-semibold" style="background-color: var(--bg-primary); color: var(--brand-secondary);">+380</span>
+                <input
+                  type="tel"
+                  inputmode="numeric"
+                  class="form-control"
+                  id="cust-phone"
+                  placeholder="671234567"
+                  maxlength="9"
+                  pattern="^[0-9]{9}$"
+                  title="Введіть 9 цифр номера після +380 (наприклад, 671234567)"
+                  required
+                >
+              </div>
+              <div class="form-text">Введіть 9 цифр номера після префікса +380</div>
             </div>
             <div class="mb-3">
-              <label for="cust-time" class="form-label fw-semibold">Час самовивозу *</label>
+              <label for="cust-time" class="form-label fw-semibold">Час самовивозу <span class="text-danger">*</span></label>
               <input type="time" class="form-control" id="cust-time" required>
+              <div class="form-text">Оберіть бажаний час отримання замовлення сьогодні</div>
             </div>
             <div class="mb-4">
               <label for="cust-comment" class="form-label fw-semibold">Побажання до напою</label>
@@ -177,10 +192,20 @@
             </div>
             <div class="d-flex gap-2">
               <button type="button" class="btn btn-outline-secondary w-50" data-bs-dismiss="modal">Скасувати</button>
-              <button type="submit" class="btn btn-coffee w-50">Оформити замовлення</button>
+              <button type="submit" id="submit-order-btn" class="btn btn-coffee w-50">Оформити замовлення</button>
             </div>
           </form>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Спливаюче сповіщення (Toast) -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+    <div id="appToast" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div id="appToastBody" class="toast-body fw-semibold"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Закрити"></button>
       </div>
     </div>
   </div>
