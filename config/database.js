@@ -1,5 +1,6 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
+const logger = require('./logger');
 
 const dbPath = process.env.DB_PATH
   ? path.resolve(process.cwd(), process.env.DB_PATH)
@@ -70,7 +71,7 @@ db.serialize(() => {
       stmt.run("Лате", 1, 70.00, "Ніжний кавово-молочний напій");
       stmt.run("Круасан", 2, 55.00, "Свіжий масляний круасан");
       stmt.finalize();
-      console.log("[DB] База даних успішно ініціалізована та заповнена меню.");
+      logger.info('[DB] База даних успішно ініціалізована та заповнена меню.');
     }
   });
 });

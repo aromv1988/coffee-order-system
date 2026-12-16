@@ -3,6 +3,8 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const path = require('path');
+const logger = require('./config/logger');
 
 const menuRoutes = require('./routes/menuRoutes');
 const orderRoutes = require('./routes/orderRoutes');
@@ -10,47 +12,73 @@ const orderRoutes = require('./routes/orderRoutes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Захисні HTTP-заголовки (приховує X-Powered-By, додає X-Content-Type-Options, HSTS тощо)
-app.use(helmet({ contentSecurityPolicy: false }));
+// 1. Захист HTTP-заголовків (Helmet)
+app.use(helmet({
+  contentSecurityPolicy: false
+}));
 
-// Обмеження частоти запитів до API (захист від DDoS та перебору PIN-коду)
+// 2. Обмеження частоти запитів (Rate Limiting: 100 запитів за 15 хв з одного IP)
 const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 хвилин
+  windowMs: 15 * 60 * 1000,
   max: 100,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: 'Забагато запитів з вашої IP-адреси. Спробуйте через 15 хвилин.' }
+  message: { error: 'Забагато запитів з вашої IP-адреси. Спробуйте пізніше.' }
 });
 
 app.use(cors());
 app.use(express.json({ limit: '50kb' }));
+
+// 3. Структуроване INFO-логування кожного вхідного HTTP-запиту (без чутливих даних)
+app.use((req, res, next) => {
+  logger.info('Вхідний HTTP-запит', {
+    method: req.method,
+    url: req.originalUrl,
+    ip: req.ip || req.socket.remoteAddress
+  });
+  next();
+});
+
+app.use(express.static(path.join(__dirname, 'public')));
 app.use('/api/', apiLimiter);
 
-// Обслуговування статичних файлів Front-end з папки public
-app.use(express.static('public'));
-
-// Health-check ендпоінт
+// Діагностичний маршрут Health Check
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'OK',
-    env: process.env.NODE_ENV || 'development',
+    environment: process.env.NODE_ENV || 'development',
     uptime: Math.round(process.uptime())
   });
 });
 
-// Підключення REST API роутів
+// Підключення маршрутів API
 app.use('/api/menu', menuRoutes);
 app.use('/api/orders', orderRoutes);
 
-// Централізований обробник помилок сервера
-app.use((err, req, res, _next) => {
-  console.error('[Server Error]', err.stack);
-  res.status(500).json({ error: 'Внутрішня помилка сервера' });
+// Діагностичний маршрут для перевірки журналювання помилок (ERROR + Stack Trace)
+app.get('/api/debug-error', (req, res, next) => {
+  const err = new Error('Simulated Database / Internal Server Failure for Logging Audit');
+  err.status = 500;
+  next(err);
+});
+
+// Глобальний обробник помилок сервера (ERROR-логування зі stack trace)
+app.use((err, req, res, next) => {
+  logger.error(err.message || 'Непередбачена помилка сервера', {
+    method: req.method,
+    url: req.originalUrl,
+    status: err.status || 500,
+    stack: err.stack
+  });
+  if (res.headersSent) return next(err);
+  res.status(err.status || 500).json({ error: 'Внутрішня помилка сервера' });
 });
 
 if (require.main === module) {
   app.listen(PORT, () => {
-    console.log(`[Server] Back-end сервер «CoffeeOrder» (${process.env.NODE_ENV || 'development'}) запущено на http://localhost:${PORT}`);
+    logger.info(`Сервер CoffeeOrder успішно запущено на порту ${PORT}`, {
+      environment: process.env.NODE_ENV || 'development'
+    });
   });
 }
 
