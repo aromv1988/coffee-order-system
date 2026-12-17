@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
 const logger = require('./config/logger');
+const db = require('./config/database');
 
 const menuRoutes = require('./routes/menuRoutes');
 const orderRoutes = require('./routes/orderRoutes');
@@ -42,12 +43,23 @@ app.use((req, res, next) => {
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/api/', apiLimiter);
 
-// Діагностичний маршрут Health Check
+// Діагностичний маршрут Health & Readiness Check (з перевіркою БД SQLite)
 app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'OK',
-    environment: process.env.NODE_ENV || 'development',
-    uptime: Math.round(process.uptime())
+  db.get('SELECT 1 AS alive', (err) => {
+    if (err) {
+      logger.error('Health Check failed: немає з’єднання з БД', { error: err.message });
+      return res.status(503).json({
+        status: 'ERROR',
+        database: 'disconnected',
+        environment: process.env.NODE_ENV || 'development'
+      });
+    }
+    res.json({
+      status: 'OK',
+      database: 'connected',
+      environment: process.env.NODE_ENV || 'development',
+      uptime: Math.round(process.uptime())
+    });
   });
 });
 
